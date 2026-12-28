@@ -59,7 +59,9 @@ body.busy .sidebot img{animation-duration:2.6s}
 .item{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #ecebf6}
 .item>div:first-child{min-width:180px;flex:1}
 .item strong{display:block}
-.sub{color:#5d587a;font-size:13.5px}.amber{color:#9a5300}.green{color:#0d7a4e}
+.sub b{color:#17132e}.kw{background:var(--tint);color:var(--deep);border-radius:6px;padding:0 6px;font-weight:700;white-space:nowrap}
+.hero h1 em{font-style:normal;color:var(--soft)}
+.sub{color:#48436a;font-size:13.5px}.amber{color:#9a5300}.green{color:#0d7a4e}
 .tag{display:inline-block;border-radius:30px;padding:2px 10px;background:var(--tint);color:var(--deep);font-size:12.5px;font-weight:600;margin-left:6px}
 .tag.hot{background:#ffe6c4;color:#8a4600}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}
@@ -557,7 +559,7 @@ function tasksBox(){
 function home(){
   const p=pasteBox('Paste anything','Paste a customer message, a job to price, or finished work','Sort it',async text=>sortResult(text,await readPaste(text)));
   const steps=nextSteps();
-  const out=[h('header',{class:'hero'+(busy?' working':'')},h('div',{class:'axbox'},h('img',{src:BOT,alt:'AX, your robot helper'})),h('div',{class:'words'},h('h1',{},'Paste anything. AX knows what to do.'),h('div',{class:'paste'},p.t,p.b),
+  const out=[h('header',{class:'hero'+(busy?' working':'')},h('div',{class:'axbox'},h('img',{src:BOT,alt:'AX, your robot helper'})),h('div',{class:'words'},h('h1',{},'Paste anything. ',h('em',{},'AX knows what to do.')),h('div',{class:'paste'},p.t,p.b),
     h('div',{class:'chips'},'Try pasting',EXAMPLES.map(([n,p,x])=>h('button',{type:'button',style:'--c:'+colorOf(p),onclick:()=>{pasteText=x;draw()}},h('i',{}),n)))))];
   if(!biz.key)out.push(h('section',{class:'card'},h('h2',{},'Start here'),h('div',{class:'sub'},'Add your business, your prices and your free Google key. It takes a few minutes.'),h('div',{class:'row'},btn('Set up My business',()=>go('My business'),'pri'),jobs.length?null:btn('Look around with sample data',sample))));
   if(jobs.some(j=>j.sample))out.push(h('section',{class:'card'},h('div',{class:'row',style:'margin:0'},h('span',{},'You are looking at sample customers. They are made up.'),btn('Remove the samples',clearSample))));
@@ -636,10 +638,11 @@ function business(){
     f('Your review link, if you have one','reviewlink',{placeholder:'The link customers use to review you'}),
     f('Invoices are due after this many days','terms',{type:'number',min:0}),
     f('Free Google key','key',{type:'password',autocomplete:'off'}),
-    h('p',{class:'sub'},h('a',{href:'https://aistudio.google.com/apikey',target:'_blank',rel:'noopener'},'Get a free key here'),'. Keep it private and never show it in a video or screenshot. On the free key, Google can use what you send to improve its products, so leave out anything private.')),
+    h('p',{class:'sub'},h('a',{href:'https://aistudio.google.com/apikey',target:'_blank',rel:'noopener'},'Get a free key here'),'. ',h('b',{},'Keep it private'),' and never show it in a video or screenshot. On the free key, Google can use what you send to improve its products, so ',h('b',{},'leave out anything private'),'.')),
    h('section',{class:'card'},h('h2',{},'Your records'),h('div',{class:'sub'},'They live in this browser on this device. Back them up often. The backup leaves your Google key out.'),
     h('div',{class:'row'},btn('Back up my records',backup,'pri'),btn('Load a backup',()=>file.click()),btn('Delete everything',wipe,'quiet')),file)];
 }
+function keys(t){return t.split(/(I sent it|They said yes|Got paid|Remind(?= )|Undo(?= at)|Color(?= at)|Reset(?= brings)|My business|Do these next|send it yourself)/).map((p,i)=>i%2?h('span',{class:'kw'},p):p)}
 function help(){
   const rows=[['Getting started','Open My business. Add your name, your prices and your free Google key.'],
     ['Home','Paste anything in the top box. AX says what it thinks it is, and you choose. Then work down Do these next.'],
@@ -657,7 +660,7 @@ function help(){
     ['Numbers on the left','They show how many things in that section are waiting on you.'],
     ['Color','Press Color at the bottom left and pick any color you like. Reset brings back the purple.'],
     ['What it does not do','It does not read your texts or email, send anything, take payments or card details, or do taxes.']];
-  return [h('section',{class:'card'},h('h1',{},'How AX HQ works'),h('p',{class:'sub'},'AX drafts. You check it and send it.'),rows.map(([a,b])=>h('div',{class:'item'},h('div',{style:'flex:0 0 170px;font-weight:600'},a),h('div',{style:'flex:1 1 300px'},b))))];
+  return [h('section',{class:'card'},h('h1',{},'How AX HQ works'),h('p',{class:'sub'},h('b',{},'AX drafts. You check it and send it.')),rows.map(([a,b])=>h('div',{class:'item'},h('div',{style:'flex:0 0 170px;font-weight:700;color:var(--deep)'},a),h('div',{style:'flex:1 1 300px'},keys(b)))))];
 }
 
 /* ---------- backup and samples ---------- */
