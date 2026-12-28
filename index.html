@@ -717,7 +717,7 @@ function navButton(name,color,label){
 }
 function draw(){
   if(!VIEWS[page])page='Home';
-  $('nav').replaceChildren(h('div',{class:'brand'},h('b',{},'AX HQ'),h('span',{},'by johnexe.ai')),
+  $('nav').replaceChildren(h('div',{class:'brand'},h('b',{},'AX HQ'),h('span',{},'by jayexe.ai')),
     ...PAGES.map(([n,c])=>navButton(n,c)),
     ...(page==='Home'?[]:[h('div',{class:'sidebot'},h('img',{src:BOT,alt:'AX'}))]),
     h('div',{class:'foot'},navButton('My business'),navButton('Help'),colorRow()));
