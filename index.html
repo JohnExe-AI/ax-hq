@@ -161,6 +161,7 @@ nav button em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;
   .moregrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.moregrid button{display:flex;align-items:center;gap:8px;min-height:48px;text-align:left}.moregrid i{width:10px;height:10px;border-radius:3px;flex:none}.moregrid em{margin-left:auto;font-style:normal;font-weight:700}
   .sheet .color{color:inherit}
 }
+@media (pointer:coarse),(max-width:760px){input,textarea,select{font-size:16px!important}}
 </style>
 </head>
 <body>
@@ -349,7 +350,7 @@ function itemTable(items,changed){
 }
 const lines=items=>items.map(i=>'• '+i.desc+(i.qty===1?'':i.price==null?' (qty '+i.qty+')':' ('+i.qty+' × '+money(i.price)+')')+': '+(i.price==null?'price needed':money(i.price*i.qty))).join('\n');
 const sign=()=>[biz.you,biz.name].filter(Boolean).join(', ');
-const quoteText=j=>'Hi '+j.name+',\n\nHere is your quote for '+j.job+':\n\n'+lines(j.quote.items)+'\n\nTotal: '+money(total(j.quote.items))+'\n\nLet me know if you would like to go ahead.'+(sign()?'\n\n'+sign():'');
+const quoteText=j=>'Hi '+(j.name==='New customer'?'there':j.name)+',\n\nHere is your quote for '+j.job+':\n\n'+lines(j.quote.items)+'\n\nTotal: '+money(total(j.quote.items))+'\n\nLet me know if you would like to go ahead.'+(sign()?'\n\n'+sign():'');
 
 function openQuote(j){
   if(!j.quote){
@@ -400,7 +401,7 @@ function openInvoice(j){
 function paid(j){undoable(j,'Marked paid.',()=>{j.inv.paid=today();j.inv.sent=j.inv.sent||today();const e=events.find(x=>x.job===j.id);if(e)e.done=true;log(j,'Paid '+money(total(j.inv.items)));keep();shut()})}
 function remind(j){
   const v=j.inv,n=late(j),amt=money(total(v.items));
-  const text='Hi '+j.name+',\n\n'+(n>14?'Invoice '+v.no+' for '+amt+' is now '+n+' days past due. Please send payment this week, or contact me today if there is a problem.':n>0?'A quick reminder that invoice '+v.no+' for '+amt+' was due '+nice(v.due)+'. Could you send it when you get a chance?':'A friendly reminder that invoice '+v.no+' for '+amt+' is due '+nice(v.due)+'.')+(biz.paylink?'\n\nPay here: '+biz.paylink:'')+'\n\nThank you'+(sign()?',\n'+sign():'!');
+  const text='Hi '+(j.name==='New customer'?'there':j.name)+',\n\n'+(n>14?'Invoice '+v.no+' for '+amt+' is now '+n+' days past due. Please send payment this week, or contact me today if there is a problem.':n>0?'A quick reminder that invoice '+v.no+' for '+amt+' was due '+nice(v.due)+'. Could you send it when you get a chance?':'A friendly reminder that invoice '+v.no+' for '+amt+' is due '+nice(v.due)+'.')+(biz.paylink?'\n\nPay here: '+biz.paylink:'')+'\n\nThank you'+(sign()?',\n'+sign():'!');
   const [l,t]=field('Reminder (change anything you like)',{rows:8,value:text},'textarea');
   open(h('h2',{},'Reminder for '+j.name),l,t,h('div',{class:'row'},btn('Copy reminder',()=>copy(t.value),'pri'),
     btn('I sent it',()=>undoable(j,'Reminder marked as sent.',()=>{v.reminded=today();log(j,'Reminder sent');keep();shut()})),btn('Got paid',()=>paid(j))));
@@ -499,7 +500,7 @@ async function saveTasks(text){
   events.push(...made);keep();return made.length;
 }
 function askReview(j){
-  const text='Hi '+j.name+',\n\nThank you for choosing '+(biz.name||'us')+'. If you were happy with the work, would you mind leaving a short review?'+(biz.reviewlink?'\n\n'+biz.reviewlink:'')+(sign()?'\n\n'+sign():'');
+  const text='Hi '+(j.name==='New customer'?'there':j.name)+',\n\nThank you for choosing '+(biz.name||'us')+'. If you were happy with the work, would you mind leaving a short review?'+(biz.reviewlink?'\n\n'+biz.reviewlink:'')+(sign()?'\n\n'+sign():'');
   const [l,t]=field('Message (change anything you like)',{rows:7,value:text},'textarea');
   const done=()=>{j.asked=today();keep();shut()};
   open(h('h2',{},'Ask '+j.name+' for a review'),biz.reviewlink?null:h('div',{class:'sub'},'Add your review link in My business and it will be included.'),l,t,
@@ -565,7 +566,7 @@ function backupDue(){
   return since(backed||first)>=(backed?7:3);
 }
 function followUp(j){
-  const text='Hi '+j.name+',\n\nJust checking in on the quote I sent for '+j.job+', '+money(total(j.quote.items))+'. Do you have any questions, or would you like to pick a day?'+(sign()?'\n\n'+sign():'');
+  const text='Hi '+(j.name==='New customer'?'there':j.name)+',\n\nJust checking in on the quote I sent for '+j.job+', '+money(total(j.quote.items))+'. Do you have any questions, or would you like to pick a day?'+(sign()?'\n\n'+sign():'');
   const [l,t]=field('Message (change anything you like)',{rows:7,value:text},'textarea');
   open(h('h2',{},'Follow up with '+j.name),l,t,h('div',{class:'row'},btn('Copy message',()=>copy(t.value),'pri'),
     btn('I sent it',()=>undoable(j,'Follow-up marked as sent.',()=>{j.quote.followed=today();log(j,'Followed up on quote');keep();shut()})),btn('Open quote',()=>openQuote(j))));
