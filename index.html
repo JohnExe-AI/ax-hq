@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171130">
 <title>AX HQ</title>
 <style>
 :root{--dark:#140f2e;--on:#4a32b8;--mid:#3b2a86;--accent:#6a45f0;--deep:#4527c4;--tint:#ece8ff;--soft:#c9c1ee}
@@ -129,6 +129,38 @@ nav button em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;
 .addrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .addrow input{width:auto;flex:1 1 140px}
 .addrow input[type=date]{flex:0 0 160px}
+.stat b{white-space:nowrap}
+.mtop,.tabbar{display:none}
+@media screen and (max-width:760px){
+  nav{position:sticky;top:0;z-index:3;height:auto;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;align-items:center;overflow:visible;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+  nav>button,nav .foot,nav .sidebot{display:none}
+  nav .brand{padding:0;flex:1}.brand b{font-size:20px}nav .brand span{display:block;font-size:11px}
+  .mtop{display:block}
+  nav .mtop button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--soft);font-size:13px}
+  main{gap:14px;padding:12px 12px calc(92px + env(safe-area-inset-bottom))}
+  main>.start{order:-1;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 12px}
+  .start h2{font-size:15px;margin:0}.start .sub{display:none}.start .row{display:contents}
+  .start .row .btn{grid-column:2;grid-row:1;min-height:36px;padding:0 14px;font-size:13px}
+  .start .row .btn:not(.pri){grid-column:1/-1;grid-row:2;justify-self:start;border:0;background:none;padding:0;min-height:30px;text-decoration:underline}
+  .hero .paste{flex-direction:column;align-items:stretch}.hero .paste .btn{width:100%}.hero .paste textarea{flex:none;width:100%;height:76px;min-height:76px}
+  .hero .chips{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  .hero .chips>:last-child{margin-right:48px}
+  .hero{display:block;min-height:0;padding:16px;border-radius:18px}
+  .hero .axbox{position:absolute;right:8px;top:8px;width:78px;margin:0}
+  .hero h1{font-size:22px;width:calc(100% - 82px);min-height:70px;margin-bottom:10px}
+  .hero .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.hero .chips>*{flex:none;white-space:nowrap}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .stat{flex-direction:column;align-items:flex-start;gap:2px;padding:10px}.stat b{font-size:22px}.stat span{font-size:12px}.stat small{display:none}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--dark);border-top:1px solid var(--mid);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:#a9a3c4;font:inherit;font-size:11px;font-weight:600;padding:4px 0;min-height:48px;position:relative;cursor:pointer}
+  .tabbar button.on{color:#fff}.tabbar button.on svg{background:var(--on);border-radius:999px;box-sizing:content-box;padding:2px 12px;margin:-2px 0}
+  .tabbar em{position:absolute;top:0;left:calc(50% + 8px);font-style:normal;font-size:10px;font-weight:700;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:#fff;color:#17132e}
+  #msg{bottom:calc(84px + env(safe-area-inset-bottom));width:max-content}
+  #modal{align-items:flex-end;padding:40px 0 0}
+  #modal #box{width:100%;max-width:none;max-height:calc(100dvh - 40px);overflow:auto;border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .moregrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.moregrid button{display:flex;align-items:center;gap:8px;min-height:48px;text-align:left}.moregrid i{width:10px;height:10px;border-radius:3px;flex:none}.moregrid em{margin-left:auto;font-style:normal;font-weight:700}
+  .sheet .color{color:inherit}
+}
 </style>
 </head>
 <body>
@@ -136,6 +168,7 @@ nav button em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;
   <nav id="nav" aria-label="Main"></nav>
   <main id="main"></main>
 </div>
+<div id="tabbar" class="tabbar" role="navigation" aria-label="Tabs"></div>
 <div id="modal"><div id="box" role="dialog" aria-modal="true"></div></div>
 <div id="msg" role="status"></div>
 <div id="print"></div>
@@ -561,10 +594,10 @@ function home(){
   const steps=nextSteps();
   const out=[h('header',{class:'hero'+(busy?' working':'')},h('div',{class:'axbox'},h('img',{src:BOT,alt:'AX, your robot helper'})),h('div',{class:'words'},h('h1',{},'Paste anything. ',h('em',{},'AX knows what to do.')),h('div',{class:'paste'},p.t,p.b),
     h('div',{class:'chips'},'Try pasting',EXAMPLES.map(([n,p,x])=>h('button',{type:'button',style:'--c:'+colorOf(p),onclick:()=>{pasteText=x;draw()}},h('i',{}),n)))))];
-  if(!biz.key)out.push(h('section',{class:'card'},h('h2',{},'Start here'),h('div',{class:'sub'},'Add your business, your prices and your free Google key. It takes a few minutes.'),h('div',{class:'row'},btn('Set up My business',()=>go('My business'),'pri'),jobs.length?null:btn('Look around with sample data',sample))));
+  if(!biz.key)out.push(h('section',{class:'card start'},h('h2',{},'Start here'),h('div',{class:'sub'},'Add your business, your prices and your free Google key. It takes a few minutes.'),h('div',{class:'row'},btn('Set up My business',()=>go('My business'),'pri'),jobs.length?null:btn('Look around with sample data',sample))));
   if(jobs.some(j=>j.sample))out.push(h('section',{class:'card'},h('div',{class:'row',style:'margin:0'},h('span',{},'You are looking at sample customers. They are made up.'),btn('Remove the samples',clearSample))));
   if(backupDue())out.push(h('section',{class:'card'},h('div',{class:'row',style:'margin:0'},h('span',{},backed?'Your last backup was '+since(backed)+' days ago.':'You have not backed up your records yet.'),btn('Back up now',backup,'pri'),btn('Remind me later',()=>{snooze=plus(today(),3);save('snooze',snooze);draw()},'quiet'))));
-  out.push(stats(),h('div',{class:'homegrid'},h('div',{},list('Do these next',steps.slice(0,5).map(nextRow),jobs.length?'All caught up. Nothing is waiting on you.':'Nothing yet. Paste a customer message in the box above.'),calendar(),h('div',{class:'pair'},waitingBox(),tasksBox())),h('div',{},sidePanels())));
+  out.push(jobs.length||events.length?stats():null,h('div',{class:'homegrid'},h('div',{},list('Do these next',steps.slice(0,5).map(nextRow),jobs.length?'All caught up. Nothing is waiting on you.':'Nothing yet. Paste a customer message in the box above.'),calendar(),h('div',{class:'pair'},waitingBox(),tasksBox())),h('div',{},sidePanels())));
   return out;
 }
 function boxPage(title,color,hint,button,fn){
@@ -574,17 +607,17 @@ function boxPage(title,color,hint,button,fn){
 }
 function leads(){
   const rows=jobs.filter(j=>['lead','replied'].includes(stage(j))).map(j=>item(j.name+', '+j.job,STAGE[stage(j)]+', '+nice(j.created)+(j.urgency==='hot'?', hot':''),j.urgency==='hot'&&!j.replied?'amber':'',btn('Open',()=>openLead(j))));
-  return [boxPage('Add a new lead','#0f9d6a','Paste a customer’s first message','Write a reply',async t=>{const j=await saveLead(t);pasteText='';draw();openLead(j)}),stats(),list('Leads',rows,'No open leads.')];
+  return [boxPage('Add a new lead','#0f9d6a','Paste a customer’s first message','Write a reply',async t=>{const j=await saveLead(t);pasteText='';draw();openLead(j)}),list('Leads',rows,'No open leads.')];
 }
 function quotes(){
   const rows=jobs.filter(j=>j.quote&&!j.inv).map(j=>item(j.name+', '+j.job,money(total(j.quote.items))+(j.booked?', booked '+nice(j.booked.date):j.quote.sent?', sent '+nice(j.quote.sent):', not sent yet'),j.booked?'green':'',btn('Open',()=>openQuote(j))));
-  return [boxPage('Make a quote','#2f6bff','Who it is for, what needs doing and how big','Make the quote',async t=>{const j=await saveQuote(t);pasteText='';draw();openQuote(j)}),stats(),list('Quotes',rows,'No open quotes.')];
+  return [boxPage('Make a quote','#2f6bff','Who it is for, what needs doing and how big','Make the quote',async t=>{const j=await saveQuote(t);pasteText='';draw();openQuote(j)}),list('Quotes',rows,'No open quotes.')];
 }
 function invoices(){
   const rows=jobs.filter(j=>j.inv).sort((a,b)=>!!a.inv.paid-!!b.inv.paid).map(j=>item(j.inv.no+', '+j.name+', '+money(total(j.inv.items)),j.inv.paid?'Paid '+nice(j.inv.paid):late(j)?late(j)+' days late':j.inv.sent?'Due '+nice(j.inv.due):'Not sent yet',j.inv.paid?'green':late(j)?'amber':'',
     late(j)?btn('Remind',()=>remind(j)):null,' ',btn('Open',()=>openInvoice(j))));
   const ready=jobs.filter(j=>j.booked&&!j.inv).map(j=>item(j.name+', '+j.job,'Booked '+nice(j.booked.date),'',btn('Make invoice',()=>openInvoice(j))));
-  return [boxPage('Make an invoice','#e08600','Finished work: who, what and how much','Make the invoice',async t=>{const j=await saveBill(t);pasteText='';draw();openInvoice(j)}),stats(),list('Invoices',rows,'No invoices yet.'),ready.length?list('Booked, not billed yet',ready,''):null];
+  return [boxPage('Make an invoice','#e08600','Finished work: who, what and how much','Make the invoice',async t=>{const j=await saveBill(t);pasteText='';draw();openInvoice(j)}),list('Invoices',rows,'No invoices yet.'),ready.length?list('Booked, not billed yet',ready,''):null];
 }
 function customers(){
   const by=new Map();for(const j of jobs){const k=j.name.trim().toLowerCase();if(!by.has(k))by.set(k,[]);by.get(k).push(j)}
@@ -608,16 +641,15 @@ function receiptsPage(){
   file.onchange=async()=>{if(!file.files[0])return;try{photo=await shrink(file.files[0]);pick.textContent='Photo added ✓'}catch(e){toast(e.message)}};
   const month=receipts.filter(r=>r.date.slice(0,7)===today().slice(0,7)).reduce((s,r)=>s+(r.total||0),0);
   const rows=[...receipts].sort((a,b)=>b.date.localeCompare(a.date)).map(r=>item(r.store+', '+(r.total==null?'total missing':money(r.total)),nice(r.date)+', '+r.category+(jobOf(r.job)?', for '+jobOf(r.job).name:''),r.total==null?'amber':'',btn('Open',()=>openReceipt(r))));
-  return [h('section',{class:'card',style:'border-top:6px solid #0891a8'},h('h2',{},'Save a receipt'),h('div',{style:'margin-top:10px'},p.t),h('div',{class:'row'},save_,pick),file,h('div',{class:'sub',style:'margin-top:8px'},'The photo is read and not stored, so keep the real receipt.')),
-    stats(),list('Receipts, '+money(month)+' this month',rows,'No receipts yet.')];
+  return [h('section',{class:'card',style:'border-top:6px solid #0891a8'},h('h2',{},'Save a receipt'),h('div',{style:'margin-top:10px'},p.t),h('div',{class:'row'},save_,pick),file,h('div',{class:'sub',style:'margin-top:8px'},'The photo is read and not stored, so keep the real receipt.')),list('Receipts, '+money(month)+' this month',rows,'No receipts yet.')];
 }
 function reviewsPage(){
   const rows=reviews.map(r=>item(r.name+', '+starText(r.stars),r.posted?'Answered '+nice(r.posted):'Not answered yet',r.posted?'green':r.stars<4?'amber':'',btn('Open',()=>openReview(r))));
-  return [boxPage('Answer a review','#d6337c','Paste the review','Write a reply',async t=>{const r=await saveReview(t);pasteText='';draw();openReview(r)}),stats(),list('Reviews',rows,'No reviews yet.')];
+  return [boxPage('Answer a review','#d6337c','Paste the review','Write a reply',async t=>{const r=await saveReview(t);pasteText='';draw();openReview(r)}),list('Reviews',rows,'No reviews yet.')];
 }
 function promosPage(){
   const rows=promos.map(x=>item(x.title,'Written '+nice(x.date),'',btn('Open',()=>openPromo(x))));
-  return [boxPage('Write a promo','#8a8a9e','What is the offer? Include any price or end date','Write it',async t=>{const x=await savePromo(t);pasteText='';draw();openPromo(x)}),stats(),list('Promos',rows,'No promos yet.')];
+  return [boxPage('Write a promo','#8a8a9e','What is the offer? Include any price or end date','Write it',async t=>{const x=await savePromo(t);pasteText='';draw();openPromo(x)}),list('Promos',rows,'No promos yet.')];
 }
 function tasksPage(){
   const what=h('input',{'aria-label':'New task',placeholder:'Type one task',style:'width:260px'}),when=h('input',{type:'date','aria-label':'Day, optional',style:'width:170px'});
@@ -625,7 +657,7 @@ function tasksPage(){
   what.onkeydown=e=>{if(e.key==='Enter')add()};
   const rows=events.filter(e=>!e.job).sort((a,b)=>a.done-b.done||(a.date||'9999').localeCompare(b.date||'9999')).map(e=>item((e.done?'✓ ':'')+e.text,e.done?'Done':e.date?nice(e.date):'No day set',e.done?'green':'',btn(e.done?'Undo':'Done',()=>{e.done=!e.done;keep();draw()}),' ',btn('Delete',()=>{events=events.filter(x=>x!==e);keep();draw()},'quiet')));
   return [boxPage('Add tasks','#6a45f0','Paste or type your notes, like “buy tape tomorrow, call Sam Friday”','Make my list',async t=>{const n=await saveTasks(t);pasteText='';draw();toast('Added '+n+(n===1?' task.':' tasks.'))}),
-    h('section',{class:'card'},h('div',{class:'row',style:'margin:0'},what,when,btn('Add task',add))),stats(),list('Tasks',rows,'No tasks yet.')];
+    h('section',{class:'card'},h('div',{class:'row',style:'margin:0'},what,when,btn('Add task',add))),list('Tasks',rows,'No tasks yet.')];
 }
 function business(){
   const f=(label,key,props,tag)=>{const [l,i]=field(label,Object.assign({value:biz[key],oninput:()=>{biz[key]=i.value;save('biz',biz)}},props),tag);return [l,i]};
@@ -657,8 +689,8 @@ function help(){
     ['Tasks','Paste your notes and AX turns them into a list.'],
     ['Calendar','Booked jobs appear by themselves. Add anything else and click to check it off.'],
     ['Undo','Pressed I sent it or Got paid by mistake? Press Undo at the bottom of the screen right away.'],
-    ['Numbers on the left','They show how many things in that section are waiting on you.'],
-    ['Color','Press Color at the bottom left and pick any color you like. Reset brings back the purple.'],
+    ['Little numbers','They show how many things in that section are waiting on you.'],
+    ['Color','Press Color (bottom left on a computer, under More on a phone) and pick any color you like. Reset brings back the purple.'],
     ['What it does not do','It does not read your texts or email, send anything, take payments or card details, or do taxes.']];
   return [h('section',{class:'card'},h('h1',{},'How AX HQ works'),h('p',{class:'sub'},h('b',{},'AX drafts. You check it and send it.')),rows.map(([a,b])=>h('div',{class:'item'},h('div',{style:'flex:0 0 170px;font-weight:700;color:var(--deep)'},a),h('div',{style:'flex:1 1 300px'},keys(b)))))];
 }
@@ -715,18 +747,38 @@ function navButton(name,color,label){
   if(n)b.append(h('em',{'aria-label':n+' waiting'},String(n)));
   return b;
 }
+const TABS=['Home','Leads','Quotes','Invoices'];
+const ICONS={Home:'<path d="M3 11l9-8 9 8M5 10v11h14V10"/>',Leads:'<path d="M4 5h16v11H9l-5 4z"/>',Quotes:'<path d="M12 3v18M16 7.5C15 6 13.5 5.5 12 5.5c-2 0-4 1-4 3s2 2.800 4 3.3 4 1.2 4 3.400-2 3.3-4 3.300c-1.800 0-3.400-.7-4.200-2"/>',Invoices:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',More:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>'};
+const waiting=name=>nextSteps().filter(x=>(KIND[x.btn]||'Tasks')===name).length;
+function moreSheet(){
+  const go_=p=>{$('modal').classList.remove('open');$('box').replaceChildren();go(p)};
+  const item_=([name,color])=>{const n=waiting(name);return h('button',{type:'button',class:'btn',onclick:()=>go_(name)},color?h('i',{style:'background:'+color}):null,name,n?h('em',{},String(n)):null)};
+  open(h('div',{class:'sheet'},h('h2',{},'More'),h('div',{class:'moregrid'},[...PAGES.filter(([n])=>!TABS.includes(n)),['My business'],['Help']].map(item_)),colorRow()));
+}
+function drawTabs(){
+  const rest=PAGES.map(p=>p[0]).filter(n=>!TABS.includes(n));
+  $('tabbar').replaceChildren(...[...TABS,'More'].map(name=>{
+    const on=name==='More'?!TABS.includes(page):page===name,n=name==='More'?rest.reduce((a,p)=>a+waiting(p),0):name==='Home'?0:waiting(name);
+    const b=h('button',{type:'button',class:on?'on':'',onclick:()=>name==='More'?moreSheet():go(name)},name);
+    b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICONS[name]+'</svg>');
+    if(n)b.append(h('em',{},String(n)));
+    return b;
+  }));
+}
 function draw(){
   if(!VIEWS[page])page='Home';
   $('nav').replaceChildren(h('div',{class:'brand'},h('b',{},'AX HQ'),h('span',{},'by jayexe.ai')),
     ...PAGES.map(([n,c])=>navButton(n,c)),
     ...(page==='Home'?[]:[h('div',{class:'sidebot'},h('img',{src:BOT,alt:'AX'}))]),
+    h('div',{class:'mtop'},btn('My business',()=>go('My business'))),
     h('div',{class:'foot'},navButton('My business'),navButton('Help'),colorRow()));
+  drawTabs();
   const info=ABOUT[page],head=info?h('div',{class:'pagehead',style:'--c:'+colorOf(page)},h('i',{}),h('div',{},h('h1',{},page),h('div',{class:'sub'},info))):null;
   $('main').replaceChildren(...[head,VIEWS[page]()].flat(3).filter(Boolean));
 }
 function lap(){
   const hero=document.querySelector('.hero'),box=hero&&hero.querySelector('.axbox');
-  if(!box||busy||document.hidden||$('modal').classList.contains('open')||matchMedia('(prefers-reduced-motion: reduce)').matches||box.getAnimations().length)return;
+  if(!box||busy||document.hidden||matchMedia('(max-width: 760px)').matches||$('modal').classList.contains('open')||matchMedia('(prefers-reduced-motion: reduce)').matches||box.getAnimations().length)return;
   const right=hero.clientWidth-box.offsetWidth-box.offsetLeft-20,down=hero.clientHeight-box.offsetHeight-box.offsetTop,up=-box.offsetTop;
   const at=(x,y)=>({transform:'translate('+x+'px,'+y+'px)',easing:'ease-in-out'});
   box.animate([at(0,0),at(right*.45,up*.7),at(right,down*.6),at(right*.9,up*.6),at(right*.4,down*.8),at(0,0)],{duration:20000});
